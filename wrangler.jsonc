@@ -1,0 +1,19 @@
+// Cloudflare yayın ayarı. Silme.
+{
+  "name": "btrehberi-vitrin",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "btrehberilab.com.tr",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.btrehberilab.com.tr",
+      "custom_domain": true
+    }
+  ]
+}
