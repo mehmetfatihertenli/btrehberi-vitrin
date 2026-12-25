@@ -5,5 +5,6 @@
 .assetsignore
 wrangler.jsonc
 sunucu.js
+depo.js
 README.md
 node_modules

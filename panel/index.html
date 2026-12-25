@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Yönetim paneli | BT Rehberi Lab</title>
+<link rel="icon" href="../tema/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../tema/stil.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body class="panel">
+<div id="giris" hidden><div class="gkutu"><a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="4" fill="#fff"/><g stroke="#e3b65c" stroke-width="3" stroke-linecap="round"><path d="M14 3v4M20 3v4M26 3v4M14 33v4M20 33v4M26 33v4M3 14h4M3 20h4M3 26h4M33 14h4M33 20h4M33 26h4"/></g><path d="M17 15l8 5-8 5z" fill="#ef7d57" stroke="#ef7d57" stroke-width="1.500" stroke-linejoin="round"/></svg><span>BT&nbsp;Rehberi&nbsp;Lab</span></a><h1>Yönetim paneli</h1>
+<form id="g1"><p>Giriş için e-posta adresine altı haneli bir kod gönderiyoruz. Şifre yok.</p><button class="ana" type="submit">Kodu gönder</button></form>
+<form id="g2" hidden><p>Kod gönderildi. Gelen kutunda yoksa spam klasörüne de bak.</p><label for="gkod">Altı haneli kod</label><input id="gkod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><div class="iki"><button class="ana" type="submit">Giriş yap</button><button class="ikinci" type="button" id="yeniden">Yeni kod iste</button></div></form>
+<p id="gdurum" role="status"></p></div></div>
+<div id="yonet" hidden>
+<header><a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="4" fill="#fff"/><g stroke="#e3b65c" stroke-width="3" stroke-linecap="round"><path d="M14 3v4M20 3v4M26 3v4M14 33v4M20 33v4M26 33v4M3 14h4M3 20h4M3 26h4M33 14h4M33 20h4M33 26h4"/></g><path d="M17 15l8 5-8 5z" fill="#ef7d57" stroke="#ef7d57" stroke-width="1.500" stroke-linejoin="round"/></svg><span>BT&nbsp;Rehberi&nbsp;Lab</span></a><button class="ikinci" type="button" id="cikis">Çıkış yap</button></header>
+<nav id="bolumler" aria-label="Bölümler"></nav>
+<main><div class="pbas"><div><h1 id="bad"></h1><a id="bak" target="_blank" rel="noopener">Sayfayı gör</a></div><button class="ana" type="button" id="yeni"></button></div>
+<p id="pdurum" role="status"></p><ul id="plist"></ul></main>
+</div>
+<dialog id="pencere" aria-labelledby="pbaslik"><form id="kayit" novalidate>
+<div class="dust"><h2 id="pbaslik"></h2><button class="ikinci" type="button" id="kapat">Vazgeç</button></div>
+<div class="dic">
+<div id="kaynak"><fieldset><legend>Nasıl ekleyeceksin?</legend><label class="sec"><input type="radio" name="tur" value="adres" checked><span>Adresini yapıştır</span></label><label class="sec"><input type="radio" name="tur" value="dosya"><span>Dosyasını yükle</span></label></fieldset>
+<div id="yadres"><label for="kadres">Adres</label><input id="kadres" name="adres" type="url" inputmode="url" placeholder="https://"></div>
+<div id="ydosya" hidden><div class="birak" id="dbirak"><p id="dad">HTML ya da ZIP dosyasını buraya bırak</p><div class="iki"><button class="ikinci" type="button" id="dsec">Dosya seç</button><button class="ikinci" type="button" id="ksec">Klasör seç</button></div><input type="file" id="dgir" accept=".html,.htm,.zip" hidden><input type="file" id="kgir" webkitdirectory hidden></div><p class="ince">Tek HTML dosyası, içinde index.html olan bir ZIP ya da klasör. En çok 100 MB.</p></div></div>
+<div id="yvideo" hidden><label for="kvideo">YouTube adresi</label><div class="yan"><input id="kvideo" type="url" inputmode="url" placeholder="https://www.youtube.com/shorts/…"><button class="ikinci" type="button" id="vgetir">Bilgileri getir</button></div></div>
+<div><label for="kad">Ad</label><input id="kad" name="ad" maxlength="100"></div>
+<div id="yacik"><label for="kacik">Kısa açıklama</label><textarea id="kacik" name="aciklama" rows="2" maxlength="300"></textarea></div>
+<div><label for="kkonu">Konu <span class="ince">(isteğe bağlı, aynı konudakiler birlikte süzülür)</span></label><input id="kkonu" name="konu" maxlength="40" list="konular"><datalist id="konular"></datalist></div>
+<div><span class="etiket" id="resimad">Resim</span><div class="resimyer" id="rbirak"><span class="karo" id="onizle"><b></b></span><div><p>Resmi buraya bırak, seç ya da ekran görüntüsünü Ctrl+V ile yapıştır.</p><div class="iki"><button class="ikinci" type="button" id="rsec">Resim seç</button><button class="ikinci" type="button" id="rsil" hidden>Resmi kaldır</button></div><input type="file" id="rgir" accept="image/*" hidden></div></div></div>
+</div>
+<div class="dalt"><p id="kdurum" role="status"></p><progress id="ilerle" max="1" value="0" hidden></progress><button class="ana" type="submit" id="kaydet">Kaydet ve yayınla</button></div>
+</form></dialog>
+<dialog id="onay" aria-labelledby="osoru"><p id="osoru"></p><div class="iki"><button class="ana" type="button" id="oevet"></button><button class="ikinci" type="button" id="ohayir">Vazgeç</button></div></dialog>
+<script src="panel.js"></script>
+</body>
+</html>

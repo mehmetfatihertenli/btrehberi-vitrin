@@ -1,6 +1,6 @@
 // videolar.js içindeki kayıtları gösterir. Video ancak tıklanınca YouTube'dan yüklenir.
 (() => {
-  const hepsi = (window.VIDEOLAR || []).filter((v) => v && v.ad && /^[\w-]{11}$/.test(v.kimlik)), ul = document.getElementById('videolar'), arac = document.getElementById('arac'), d = document.getElementById('oynatici'), yer = document.getElementById('ekran'), ad = document.getElementById('oad'), dis = document.getElementById('odis');
+  const uygun = (l) => l.filter((v) => v && v.ad && /^[\w-]{11}$/.test(v.kimlik)), sabit = uygun(window.VIDEOLAR || []); let hepsi = sabit; const ul = document.getElementById('videolar'), arac = document.getElementById('arac'), d = document.getElementById('oynatici'), yer = document.getElementById('ekran'), ad = document.getElementById('oad'), dis = document.getElementById('odis');
   const yap = (t, metin, sinif) => { const e = document.createElement(t); if (metin) e.textContent = metin; if (sinif) e.className = sinif; return e; };
   const oynat = (v) => {
     const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v.kimlik}?autoplay=1&rel=0&playsinline=1&hl=tr`; f.title = v.ad;
@@ -10,12 +10,17 @@
   d.addEventListener('close', () => yer.replaceChildren()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); document.getElementById('kapat').onclick = () => d.close();
   const kart = (v) => {
     const li = yap('li'), b = yap('button'), k = yap('span', '', 'kapak'), r = new Image(); b.type = 'button'; r.alt = ''; r.loading = 'lazy'; r.width = 405; r.height = 720;
-    r.onerror = () => { r.onerror = null; r.src = `https://i.ytimg.com/vi/${v.kimlik}/hqdefault.jpg`; }; r.src = `kapak/${v.kimlik}.jpg`; k.append(r);
+    r.onerror = () => { r.onerror = null; r.src = `https://i.ytimg.com/vi/${v.kimlik}/hqdefault.jpg`; }; r.src = v.resim || `kapak/${v.kimlik}.jpg`; k.append(r);
     const i = yap('i'); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; k.append(i);
     b.append(k, yap('strong', v.ad)); b.setAttribute('aria-label', v.ad + ', videoyu oynat'); b.onclick = () => oynat(v); li.append(b); return li;
   };
   const ciz = (konu) => ul.replaceChildren(...hepsi.filter((v) => !konu || v.konu === konu).map(kart));
+  const kur = () => {
   const konular = [...new Set(hepsi.map((v) => v.konu).filter(Boolean))];
   if (konular.length > 1) ['', ...konular].forEach((k) => { const b = yap('button', k || 'Hepsi'); b.type = 'button'; b.setAttribute('aria-pressed', String(!k)); b.onclick = () => { arac.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); ciz(k); }; arac.append(b); });
   ciz('');
+  };
+  let tamam = 0; const yedek = () => { if (!tamam++) kur(); }; if (location.protocol === 'file:') return yedek();
+  const bekle = setTimeout(yedek, 1500);
+  fetch('/api/liste/videolar').then((c) => { if (!c.ok) throw 0; return c.json(); }).then((v) => { clearTimeout(bekle); tamam++; hepsi = [...uygun(v.kayitlar), ...sabit.filter((k) => !v.gizli.includes(k.kimlik))]; arac.replaceChildren(); kur(); }).catch(() => { clearTimeout(bekle); yedek(); });
 })();

@@ -2,9 +2,42 @@
 {
   "name": "btrehberi-vitrin",
   "compatibility_date": "2026-10-01",
+  "main": "sunucu.js",
+  "keep_vars": true,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "KORUMA",
+        "class_name": "Koruma"
+      },
+      {
+        "name": "DEPO",
+        "class_name": "Depo"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Koruma",
+        "Depo"
+      ]
+    }
+  ],
+  "send_email": [
+    {
+      "name": "POSTA"
+    }
+  ],
   "assets": {
     "directory": "./",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/d/*"
+    ]
   },
   "routes": [
     {
@@ -13,6 +46,10 @@
     },
     {
       "pattern": "www.btrehberilab.com.tr",
+      "custom_domain": true
+    },
+    {
+      "pattern": "dosya.btrehberilab.com.tr",
       "custom_domain": true
     }
   ]
