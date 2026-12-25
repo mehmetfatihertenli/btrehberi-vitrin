@@ -73,6 +73,18 @@ main{background:var(--kagit);color:var(--murekkep)}main :focus-visible{outline-c
 footer{background:var(--koyu);padding:2.2rem 2.4rem}footer div{max-width:80rem;margin:auto;display:flex;flex-wrap:wrap;gap:.4rem 1.8rem;align-items:center}footer a:not(.logo){display:inline-flex;align-items:center;min-height:44px;color:#e4efea}footer .logo{margin-right:auto}
 .tek{min-height:100dvh;display:grid;place-content:center;justify-items:start;gap:1.2rem;padding:2rem}.tek h1{font-size:clamp(2.2rem,5vw,4rem)}
 
+/* Videolar */
+.videolar .ust{position:static;max-width:89.6rem;margin:auto}.yt[aria-current]{background:#17332c}
+.vbas{max-width:84.8rem;margin:auto;padding:2.6rem 2.4rem 3.4rem;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.6rem}.vbas h1{font-size:clamp(2.1rem,3.6vw,3.7rem)}.vbas p{margin-top:.9rem;font-size:1.12rem;color:#e4efea}
+.videolar .liste{padding-top:2.6rem}.videolar .arac{margin-top:0}
+#videolar{list-style:none;padding:0;margin-top:2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:2.2rem 1.5rem}
+#videolar button{padding:0;display:grid;gap:.8rem;width:100%;text-align:left;align-content:start}#videolar strong{font:800 1.08rem/1.25 var(--baslik);letter-spacing:-.01em;text-wrap:pretty}
+.kapak{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;border-radius:4px 20px 4px 20px;background:#d5e1da}.kapak img{display:block;width:100%;height:100%;object-fit:cover}
+.kapak i{position:absolute;left:calc(50% - 26px);top:calc(50% - 26px);width:52px;height:52px;border-radius:50%;background:var(--mercan);display:grid;place-items:center;transition:transform .15s}.kapak svg{width:26px;fill:#2a120a}#videolar button:hover i{transform:scale(1.12)}
+#oynatici{margin:auto;padding:0;border:0;color:#fff;background:var(--koyu);border-radius:6px 22px 6px 22px;overflow:hidden;max-width:none;max-height:none;width:min(94vw,calc((100dvh - 9.5rem)*9/16));min-width:min(94vw,21rem)}#oynatici.yatay{width:min(94vw,calc((100dvh - 9.5rem)*16/9))}#oynatici::backdrop{background:#0f261fe0}
+#ekran{height:min(calc(100dvh - 9.5rem),167vw);background:#000}.yatay #ekran{height:auto;aspect-ratio:16/9}#ekran iframe{display:block;width:100%;height:100%;border:0}
+.oalt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.3rem 1rem;padding:.8rem 1rem}.oalt h2{grid-column:1/-1;font-size:1.05rem;line-height:1.2;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.oalt a{display:inline-flex;align-items:center;min-height:44px;color:#e4efea}
+
 @media(max-width:1180px){.siteler a{padding:0 .7rem;font-size:.92rem}.ust{gap:1rem}.yt{margin-left:-.4rem;padding:0 .8rem}}
 @media(max-width:999px),(max-aspect-ratio:1/1){
 .ust{padding:.4rem 1.1rem;flex-wrap:wrap;gap:.4rem;background:var(--koyu)}.vitrin #sahne{top:57px}.kahraman #sahne{top:117px}.vitrin .siteler{display:none}.yt{margin:0 -.5rem 0 auto;min-height:44px;padding:0 .5rem}.siteler{order:3}
@@ -81,5 +93,6 @@ footer{background:var(--koyu);padding:2.2rem 2.4rem}footer div{max-width:80rem;m
 #gezinti{left:.6rem;right:.6rem;top:auto;bottom:.7rem;transform:none;grid-template-columns:repeat(6,1fr);gap:0}#gezinti:before{left:8.333%;right:8.333%;width:auto;height:4px;top:13px;bottom:auto}#gezinti:after{left:calc(8.333% - 14px);top:1px;transform:none;translate:calc(var(--i,0)*(100vw - 1.2rem)/6) 0;transition:translate .4s var(--gec)}
 #gezinti button{width:100%;flex-direction:column;height:58px;gap:2px}.im{width:auto;height:30px}.ad,#gezinti button:hover .ad,#gezinti button:focus-visible .ad{position:static;opacity:1;transform:none;background:none;color:#fff;padding:0;font-size:.69rem;line-height:1.1;white-space:normal;text-align:center}
 .siteler{margin:0 -1.1rem;padding:.3rem 1.1rem;width:100vw;border-radius:0;overflow-x:auto;scrollbar-width:none;box-shadow:none}.kahraman{height:86svh;min-height:36rem}.kahraman .ic{left:1.2rem;right:1.2rem;width:auto;top:auto;bottom:1.8rem;transform:none}.liste{padding:3rem 1.2rem 4rem}footer{padding:1.6rem 1.2rem}footer .logo{width:100%}
+.videolar .ust{position:relative}.vbas{padding:1.8rem 1.2rem 2.2rem}#videolar{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1.6rem 1rem}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}#sahne.gec{animation-duration:.3s!important}}

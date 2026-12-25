@@ -7,4 +7,8 @@ Cloudflare ayarı: derleme komutu boş, yayınlama komutu `npx wrangler deploy`,
 
 Alan adları `wrangler.jsonc` içinde yazılı: `btrehberilab.com.tr` ve `www.btrehberilab.com.tr`.
 
+## Video eklemek
+
+`videolar/videolar.js` dosyasını aç, listenin başına bir satır ekle. Nasıl yazılacağı dosyanın üstünde anlatılıyor.
+
 `tema` klasörü tasarımı taşır, silme.
