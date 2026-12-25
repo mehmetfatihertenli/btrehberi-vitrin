@@ -11,4 +11,8 @@ Alan adları `wrangler.jsonc` içinde yazılı: `btrehberilab.com.tr` ve `www.bt
 
 `videolar/videolar.js` dosyasını aç, listenin başına bir satır ekle. Nasıl yazılacağı dosyanın üstünde anlatılıyor.
 
+## Oyun eklemek
+
+Oyunun klasörünü `oyunlar` içine at, `oyunlar/icerik.js` dosyasına bir satır ekle.
+
 `tema` klasörü tasarımı taşır, silme.
