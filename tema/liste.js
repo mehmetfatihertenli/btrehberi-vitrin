@@ -6,7 +6,7 @@
   if (kayitlar.some((k) => k.tarih)) kayitlar.sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')));
   const yap = (ad, metin, sinif) => { const e = document.createElement(ad); if (metin) e.textContent = metin; if (sinif) e.className = sinif; return e; };
   const kucuk = (s) => String(s || '').toLocaleLowerCase('tr'), konular = [...new Set(kayitlar.map((k) => k.konu).filter(Boolean))];
-  let konu = '', ara = ''; const resimli = kayitlar.some((k) => k.resim); ul.classList.toggle('karolu', resimli);
+  let konu = '', ara = ''; const resimli = true; ul.classList.toggle('karolu', resimli);
   const satir = (k) => {
     const li = yap('li'), a = yap('a'); a.href = k.adres; if (!/^(https?:)?\/\//.test(k.adres) && /^[a-z][a-z0-9+.-]*:/i.test(k.adres)) return null;
     if (/^https?:/.test(k.adres)) { a.target = '_blank'; a.rel = 'noopener'; }

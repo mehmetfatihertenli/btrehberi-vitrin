@@ -12,5 +12,6 @@
 // Kartta resim çıksın istersen klasörüne kapak.jpg koy (1280x800) ve satıra ekle: resim: 'ornek-klasor/kapak.jpg'
 
 window.ICERIK = [
-
+  { ad: 'İyilik Şehri', aciklama: 'İstanbul’da iyilik yap, soruları çöz, puan toplayıp yeni semtler aç.', adres: 'https://effulgent-muffin-6b72e0.netlify.app/', resim: 'resim/iyilik-sehri.jpg' },
+  { ad: 'Ankara Bebesi', aciklama: 'Ankara’da dolmuş sür. Yolcuyu al, para üstünü hesapla, inecek olanı sağda bırak.', adres: 'https://cozy-mochi-88827a.netlify.app/', resim: 'resim/ankara-bebesi.jpg' },
 ];

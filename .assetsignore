@@ -4,5 +4,6 @@
 .wrangler
 .assetsignore
 wrangler.jsonc
+sunucu.js
 README.md
 node_modules
