@@ -9,12 +9,12 @@
   };
   d.addEventListener('close', () => yer.replaceChildren()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); document.getElementById('kapat').onclick = () => d.close();
   const kart = (v) => {
-    const li = yap('li'), b = yap('button'), k = yap('span', '', 'kapak'), r = new Image(); b.type = 'button'; r.alt = ''; r.loading = 'lazy'; r.width = 405; r.height = 720;
+    const li = yap('li'), b = yap('button'), k = yap('span', '', 'kapak'), r = new Image(); b.type = 'button'; r.alt = ''; r.loading = 'lazy'; r.width = v.yatay ? 640 : 405; r.height = v.yatay ? 360 : 720;
     r.onerror = () => { r.onerror = null; r.src = `https://i.ytimg.com/vi/${v.kimlik}/hqdefault.jpg`; }; r.src = v.resim || `kapak/${v.kimlik}.jpg`; k.append(r);
     const i = yap('i'); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; k.append(i);
     b.append(k, yap('strong', v.ad)); b.setAttribute('aria-label', v.ad + ', videoyu oynat'); b.onclick = () => oynat(v); li.append(b); return li;
   };
-  const ciz = (konu) => ul.replaceChildren(...hepsi.filter((v) => !konu || v.konu === konu).map(kart));
+  const ciz = (konu) => { const s = hepsi.filter((v) => !konu || v.konu === konu); ul.replaceChildren(...[['Uzun videolar', s.filter((v) => v.yatay), 'yatay'], ['Kısa videolar', s.filter((v) => !v.yatay), '']].filter((x) => x[1].length).flatMap(([b, l, c]) => { const g = yap('ul', '', c); g.append(...l.map(kart)); return [yap('h2', b), g]; })); };
   const kur = () => {
   const konular = [...new Set(hepsi.map((v) => v.konu).filter(Boolean))];
   if (konular.length > 1) ['', ...konular].forEach((k) => { const b = yap('button', k || 'Hepsi'); b.type = 'button'; b.setAttribute('aria-pressed', String(!k)); b.onclick = () => { arac.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); ciz(k); }; arac.append(b); });
