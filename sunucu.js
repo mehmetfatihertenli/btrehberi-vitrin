@@ -103,6 +103,21 @@ const indir = (istek, u, env, ctx) => {
   return new Response(readable, { headers: h });
 };
 
+// Ziyaretçi sayacı. Çerezde kimlik yok, yalnız son ziyaret günü yazar. İlk istek çerezi koyar, ikinci istek sayar: çerezi kapalı tarayıcı her sayfada yeniden sayılmaz.
+const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python/i, YEREL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+async function ziyaret(istek, u, ip, koruma, depo) {
+  if (istek.method !== 'POST') return cevap({ hata: 'yok' }, 404);
+  const o = istek.headers.get('origin') || '', yerel = YEREL.test(u.origin); if (!(yerel ? YEREL : /^https:\/\/((www|uygulamalar|sinifpanosu|yapayzeka|araclar|kodlama)\.)?btrehberilab\.com\.tr$/).test(o)) return cevap({ hata: 'istek' }, 403);
+  const gun = new Date(Date.now() + 108e5).toISOString().slice(0, 10), son = (istek.headers.get('cookie') || '').match(/(?:^|; )ziyaret=([\w-]+)/)?.[1], h = { 'cache-control': 'no-store', 'access-control-allow-origin': o, 'access-control-allow-credentials': 'true', vary: 'Origin' };
+  const yaz = (d) => { h['set-cookie'] = `ziyaret=${d}; Path=/;${yerel ? '' : ' Domain=btrehberilab.com.tr; Secure;'} HttpOnly; SameSite=Lax; Max-Age=34560000`; };
+  let kisi = false, yeniGun = false;
+  if (!BOT.test(istek.headers.get('user-agent') || 'bot')) {
+    if (!son) { yaz('yeni'); return Response.json({ tekrar: true }, { headers: h }); }
+    if (son !== gun && (await koruma.say('z:' + ip, 1000, 36e5))) { kisi = son === 'yeni'; yeniGun = true; yaz(gun); }
+  }
+  return Response.json(await depo.ziyaret(gun, kisi, yeniGun), { headers: h });
+}
+
 export default {
   async fetch(istek, env, ctx) {
     const u = new URL(istek.url); if (u.pathname.startsWith('/oyunlar/indir/')) return indir(istek, u, env, ctx);
@@ -110,6 +125,7 @@ export default {
     if (u.pathname.startsWith('/d/')) return dosyaMi || u.hostname === 'localhost' || u.hostname === '127.0.0.1' ? dosyaVer(istek, u, depo) : Response.redirect('https://dosya.btrehberilab.com.tr' + u.pathname + u.search, 302);
     if (dosyaMi && u.pathname.startsWith('/api/')) return cevap({ hata: 'yok' }, 404); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(istek);
     const ip = istek.headers.get('cf-connecting-ip') || '-', koruma = env.KORUMA.get(env.KORUMA.idFromName('tek'));
+    if (u.pathname === '/api/ziyaret') return ziyaret(istek, u, ip, koruma, depo);
     const lb = u.pathname.match(/^\/api\/liste\/(\w+)$/)?.[1]; if (lb && BOLUM.includes(lb)) { const l = await depo.liste(lb), a = (y) => dosyaAdres(u, y); return Response.json({ gizli: l.gizli, kayitlar: l.kayitlar.map(({ id, dosya, resim, yerine, ...k }) => ({ ...k, ...(dosya ? { adres: a(dosya.replace(/index\.html$/, '')) } : {}), ...(resim ? { resim: resim.startsWith('http') ? resim : a(resim) } : {}) })) }, { headers: ACIK }); }
     if (u.pathname.startsWith('/api/panel/')) { try { return await panel(istek, env, u, ip, koruma, depo); } catch (e) { console.error(e.message); return cevap({ hata: 'istek' }, 400); } }
     if (u.pathname === '/api/kod' && istek.method === 'GET') { const k = await koruma.yeni(ip); return k ? cevap({ no: k.no, resim: resim(k.kod) }) : cevap({ hata: 'sinir' }, 429); }

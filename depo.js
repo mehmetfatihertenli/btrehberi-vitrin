@@ -10,6 +10,7 @@ export class Depo extends DurableObject {
     this.q('CREATE TABLE IF NOT EXISTS kayit(id TEXT PRIMARY KEY, bolum TEXT, sira REAL, veri TEXT)');
     this.q('CREATE TABLE IF NOT EXISTS gizli(bolum TEXT, anahtar TEXT, PRIMARY KEY(bolum, anahtar))');
     this.q('CREATE TABLE IF NOT EXISTS dosya(yol TEXT, parca INTEGER, veri BLOB, zaman INTEGER, PRIMARY KEY(yol, parca))');
+    this.q('CREATE TABLE IF NOT EXISTS sayac(ad TEXT PRIMARY KEY, n INTEGER)');
     this.q('CREATE TABLE IF NOT EXISTS oturum(ozet TEXT PRIMARY KEY, son INTEGER)');
     this.q('CREATE TABLE IF NOT EXISTS giris(no TEXT PRIMARY KEY, ozet TEXT, son INTEGER, deneme INTEGER)');
   }
@@ -23,6 +24,12 @@ export class Depo extends DurableObject {
   }
   async oturumVar(a) { return !!a && this.q('SELECT 1 FROM oturum WHERE ozet = ? AND son > ?', await ozet(a), Date.now()).length > 0; }
   oturumlariKapat() { this.q('DELETE FROM oturum'); }
+
+  // Ziyaretçi sayacı: yalnız sayılar durur. ad = 'toplam' ya da gün ('2026-12-27')
+  ziyaret(gun, yeniKisi, yeniGun) {
+    for (const ad of [yeniKisi && 'toplam', yeniGun && gun]) if (ad) this.q('INSERT INTO sayac VALUES(?,1) ON CONFLICT(ad) DO UPDATE SET n = n + 1', ad);
+    const n = (ad) => this.q('SELECT n FROM sayac WHERE ad = ?', ad)[0]?.n ?? 0; return { toplam: n('toplam'), bugun: n(gun) };
+  }
 
   liste(bolum) { return { kayitlar: this.q('SELECT id, veri FROM kayit WHERE bolum = ? ORDER BY sira', bolum).map((k) => ({ id: k.id, ...JSON.parse(k.veri) })), gizli: this.q('SELECT anahtar FROM gizli WHERE bolum = ?', bolum).map((g) => g.anahtar) }; }
   kaydet(bolum, id, veri) {
