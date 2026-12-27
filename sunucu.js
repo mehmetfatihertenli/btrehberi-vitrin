@@ -93,9 +93,20 @@ async function panel(istek, env, u, ip, koruma, depo) {
   return cevap({ hata: 'yok' }, 404);
 }
 
+// Cloudflare tek dosyada 25 MB'a izin veriyor. Büyük kurulum dosyaları parçalı durur, burada birleşip iner.
+const INDIR = { 'AnadoluCiftligi-Kurulum-v1.15.exe': { yol: '/oyunlar/anadolu-ciftligi/v1.15.parca', parca: 11, boy: 86806729 } };
+const indir = (istek, u, env, ctx) => {
+  const ad = u.pathname.split('/').pop(), d = Object.hasOwn(INDIR, ad) && INDIR[ad]; if (!d) return new Response('Dosya yok', { status: 404 }); if (istek.method !== 'GET' && istek.method !== 'HEAD') return new Response(null, { status: 405 });
+  const h = { 'Content-Type': 'application/octet-stream', 'Content-Length': String(d.boy), 'Content-Disposition': `attachment; filename="${ad}"`, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=86400' }; if (istek.method === 'HEAD') return new Response(null, { headers: h });
+  const { readable, writable } = new FixedLengthStream(d.boy);
+  ctx.waitUntil((async () => { try { for (let i = 0; i < d.parca; i++) { const r = await env.ASSETS.fetch(new Request(new URL(d.yol + i, u.origin))); if (!r.ok) throw new Error('parça ' + i); await r.body.pipeTo(writable, { preventClose: true }); } await writable.close(); } catch (e) { await writable.abort(e).catch(() => {}); } })());
+  return new Response(readable, { headers: h });
+};
+
 export default {
-  async fetch(istek, env) {
-    const u = new URL(istek.url), depo = env.DEPO.get(env.DEPO.idFromName('tek')), dosyaMi = u.hostname.startsWith('dosya.');
+  async fetch(istek, env, ctx) {
+    const u = new URL(istek.url); if (u.pathname.startsWith('/oyunlar/indir/')) return indir(istek, u, env, ctx);
+    const depo = env.DEPO.get(env.DEPO.idFromName('tek')), dosyaMi = u.hostname.startsWith('dosya.');
     if (u.pathname.startsWith('/d/')) return dosyaMi || u.hostname === 'localhost' || u.hostname === '127.0.0.1' ? dosyaVer(istek, u, depo) : Response.redirect('https://dosya.btrehberilab.com.tr' + u.pathname + u.search, 302);
     if (dosyaMi && u.pathname.startsWith('/api/')) return cevap({ hata: 'yok' }, 404); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(istek);
     const ip = istek.headers.get('cf-connecting-ip') || '-', koruma = env.KORUMA.get(env.KORUMA.idFromName('tek'));
