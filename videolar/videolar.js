@@ -9,6 +9,12 @@
 
 window.VIDEOLAR = [
   { ad: 'Telefonun Seni Hiç Görmedi. Peki Nasıl Buluyor?', kimlik: 'wmPQneaBRxA', konu: 'Yapay zekâ', yatay: true },
+  { ad: 'Yapay Zekâdan Ev İstedi, Şato Geldi', kimlik: 'EuhAFmEXIRM', konu: 'Yapay zekâ', yatay: true },
+  { ad: 'Yapay Zekâ Her Sabah Seni Neden Unutuyor?', kimlik: '9k23ap8e8eo', konu: 'Yapay zekâ', yatay: true },
+  { ad: 'Bir Kez Anlat, Yapay Zekâ Yüz Kez Yapsın', kimlik: 'md_1WzGF_cw', konu: 'Yapay zekâ', yatay: true },
+  { ad: 'Odamı Topla Dedi, Yapay Zekâ Her Şeyi Attı', kimlik: 'c4VxLO_ooks', konu: 'Yapay zekâ', yatay: true },
+  { ad: 'Yapay Zekâ Kendi Ödevine 100 Verdi', kimlik: 'xLJOH4yADrY', konu: 'Yapay zekâ', yatay: true },
+  { ad: 'Sen Uyurken Çalışan Yapay Zekâ. Onu Kim Uyandırıyor?', kimlik: 'wYc9mHIhMgc', konu: 'Yapay zekâ', yatay: true },
   { ad: 'Your nose can smell in stereo', kimlik: 'WT-CEbICtPk', konu: 'Bilim' },
   { ad: 'These two squares are the same grey', kimlik: '5fTozhQzA7c', konu: 'Bilim' },
   { ad: '43 × 11 kaç? Tren söylüyor', kimlik: 'X_gBadldzk8', konu: 'Matematik' },
