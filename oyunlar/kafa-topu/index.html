@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kafa Topu Turnuva | BT Rehberi Lab</title>
+<meta name="description" content="Üyelik olmadan kafa topu oyna: bilgisayara karşı, 5’e 5 odalarda ya da sınıfça turnuvada. Telefonda ve bilgisayarda açılır.">
+<meta name="theme-color" content="#8e1219">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kafa Topu">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="kafa-topu.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<link rel="canonical" href="https://btrehberilab.com.tr/oyunlar/kafa-topu/">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="BT Rehberi Lab">
+<meta property="og:title" content="Kafa Topu Turnuva | BT Rehberi Lab"><meta property="og:description" content="Üyelik olmadan kafa topu oyna: bilgisayara karşı, 5’e 5 odalarda ya da sınıfça turnuvada. Telefonda ve bilgisayarda açılır."><meta property="og:url" content="https://btrehberilab.com.tr/oyunlar/kafa-topu/"><meta property="og:image" content="https://btrehberilab.com.tr/oyunlar/kafa-topu/kapak.jpg"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="Oyun sahası"></canvas>
+
+  <div id="hud" hidden>
+    <div class="board" aria-live="off">
+      <span class="side"><i id="c0" class="chip"></i><span id="n0"></span></span><b id="s0">0</b><span id="clock">1:30</span><b id="s1">0</b><span class="side"><span id="n1"></span><i id="c1" class="chip"></i></span>
+    </div>
+    <div id="pow0" class="pow"><span>Güç</span><i><em></em></i></div>
+    <div id="pow1" class="pow right"><span>Güç</span><i><em></em></i></div>
+    <div class="hudbtns"><button id="bMute" class="sq" type="button"></button><button id="bPause" class="sq" type="button">Menü</button></div>
+    <p id="help"></p>
+    <p id="lag" hidden>Bağlantı koptu, yeniden bağlanılıyor…</p>
+  </div>
+
+</div>
+
+<div id="touch" hidden>
+  <div id="pad" aria-label="Yön pedi"><i class="u">▲</i><i class="l">◀</i><i class="r">▶</i><i class="d">▼</i><b id="knob"></b></div>
+  <p id="turn">Telefonu yan çevirirsen saha büyür</p>
+  <div class="acts"><button type="button" data-k="8" class="kick">Vur</button><button type="button" data-k="16" class="jump">Zıpla</button></div>
+</div>
+
+<main id="ui">
+  <section id="home" class="screen">
+    <h1>Kafa Topu <span>Turnuva</span></h1>
+    <div class="cards">
+      <button id="goSetup" class="card one" type="button"><strong>Oyun Kur</strong><span>Bilgisayara karşı, aynı klavyede iki kişi, 10 kişiye kadar oda ya da turnuva</span></button>
+      <button id="goJoin" class="card two" type="button"><strong>Oyuna Gir</strong><span>Arkadaşının verdiği 6 haneli oda numarasını yaz</span></button>
+    </div>
+  </section>
+
+  <section id="setup" class="screen panel" hidden>
+    <header><button class="back" type="button">Geri</button><h2>Oyun Kur</h2></header>
+    <div class="cols">
+      <div class="opts">
+        <fieldset id="fKind"><legend>Kiminle oynayacaksın?</legend><div class="seg"></div></fieldset>
+        <fieldset id="fSize"><legend>Takımlar kaç kişi?</legend><div class="seg"></div></fieldset>
+        <label id="fPlay" class="check"><input type="checkbox" id="play"><span>Ben de oynuyorum (kapatırsan yalnız yönetirsin)</span></label>
+        <label id="fFill" class="check"><input type="checkbox" id="fill"><span>Boş yerleri bilgisayar doldursun</span></label>
+        <fieldset id="fLevel"><legend>Bilgisayarın zorluğu</legend><div class="seg"></div></fieldset>
+        <fieldset id="fDur"><legend>Maç süresi</legend><div class="seg"></div></fieldset>
+      </div>
+      <div id="kits" class="kits"></div>
+    </div>
+    <p class="err" role="alert"></p>
+    <button id="doSetup" class="go" type="button">Maçı Başlat</button>
+  </section>
+
+  <section id="join" class="screen panel narrow" hidden>
+    <header><button class="back" type="button">Geri</button><h2>Oyuna Gir</h2></header>
+    <form id="joinForm" novalidate>
+      <div class="cols">
+        <label class="codebox">Oda numarası<input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"></label>
+        <div id="kitJoin" class="kits"></div>
+      </div>
+      <p class="err" role="alert"></p>
+      <button class="go" type="submit">Odaya Gir</button>
+    </form>
+  </section>
+
+  <section id="lobby" class="screen panel" hidden>
+    <header><button class="back" type="button">Odadan Çık</button><h2 id="lobInfo"></h2></header>
+    <div class="codeline"><span>Oda numarası</span><output id="lobCode"></output><button type="button" class="back share">Davet et</button></div>
+    <div class="teams">
+      <div class="team"><h3><i id="tc0" class="chip"></i><span id="tn0"></span> <small id="w0"></small></h3><div id="ts0" class="sw"></div><ul id="t0"></ul></div>
+      <div class="team"><h3><i id="tc1" class="chip"></i><span id="tn1"></span> <small id="w1"></small></h3><div id="ts1" class="sw"></div><ul id="t1"></ul></div>
+    </div>
+    <p class="err" role="alert"></p>
+    <div class="row"><button id="bTeam" class="alt" type="button">Takım Değiştir</button><button id="bStart" class="go" type="button">Maçı Başlat</button><p id="waitHost">Maçı odayı kuran başlatacak.</p></div>
+  </section>
+
+  <section id="cup" class="screen panel wide" hidden>
+    <header><button class="back" type="button">Turnuvadan Çık</button><h2>Turnuva</h2><div class="codeline small"><span>Turnuva numarası</span><output id="cupCode"></output><button type="button" class="back share">Davet et</button></div></header>
+    <p id="cupMsg" aria-live="polite"></p>
+    <div id="cupBody"></div>
+    <p class="err" role="alert"></p>
+    <button id="cupGo" class="go" type="button"></button>
+  </section>
+
+  <section id="over" class="screen panel narrow center" hidden>
+    <h2 id="ovTitle"></h2><p id="ovScore"></p><p id="ovWins"></p>
+    <div class="row"><button id="ovMenu" class="alt" type="button">Ana Menü</button><button id="ovAgain" class="go" type="button">Tekrar Oyna</button></div>
+  </section>
+
+  <section id="pause" class="screen panel narrow center" hidden>
+    <h2 id="paTitle">Mola</h2>
+    <p><button id="paMute" class="back" type="button"></button></p>
+    <div class="row"><button id="paQuit" class="alt" type="button">Maçtan Çık</button><button id="paGo" class="go" type="button">Devam Et</button></div>
+  </section>
+</main>
+<a id="site" href="https://btrehberilab.com.tr/oyunlar" target="_blank" rel="noopener">btrehberilab.com.tr/oyunlar</a>
+<script src="socket.io/socket.io.min.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/app.js"></script>
+<script>(function(){if(location.protocol==='file:')return;var a=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'https://btrehberilab.com.tr')+'/api/ziyaret';function s(n){return fetch(a,{method:'POST',credentials:'include'}).then(function(r){return r.json()}).then(function(v){if(v.tekrar)return n?s(n-1):0}).catch(function(){})}s(1)})()</script>
+</body>
+</html>

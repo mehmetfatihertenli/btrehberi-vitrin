@@ -119,10 +119,21 @@ async function ziyaret(istek, u, ip, koruma, depo) {
   return Response.json(await depo.ziyaret(gun, kisi, yeniGun), { headers: h });
 }
 
+// Kafa Topu Turnuva odaları Render'daki oyun sunucusunda çalışır. Bağlantı buradan geçer ki okul ağı yalnız bu siteyi görsün.
+// Yalnız WebSocket geçirilir (bağlantı başına tek istek); çerezler oyun sunucusuna gönderilmez.
+const KAFA = 'https://kafa-topu-turnuva.onrender.com', KAFAYOL = '/oyunlar/kafa-topu/baglan/';
+const kafaTopu = (istek, u) => {
+  if (u.pathname === KAFAYOL + 'saglik' && istek.method === 'GET') return fetch(KAFA + '/saglik').then((r) => new Response(null, { status: r.ok ? 204 : 502, headers: { 'cache-control': 'no-store' } })).catch(() => new Response(null, { status: 502 }));
+  if (u.pathname !== KAFAYOL) return new Response(null, { status: 404 });
+  if ((istek.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return new Response(null, { status: 426 });
+  if (istek.headers.get('origin') !== u.origin) return new Response(null, { status: 403 });
+  return fetch(KAFA + '/socket.io/' + u.search, { headers: { Upgrade: 'websocket', Origin: u.origin } });
+};
+
 export default {
   async scheduled(olay, env, ctx) { ctx.waitUntil(kanalCek(env, env.DEPO.get(env.DEPO.idFromName('tek')))); },
   async fetch(istek, env, ctx) {
-    const u = new URL(istek.url); if (u.pathname.startsWith('/oyunlar/indir/')) return indir(istek, u, env, ctx);
+    const u = new URL(istek.url); if (u.pathname.startsWith('/oyunlar/indir/')) return indir(istek, u, env, ctx); if (u.pathname.startsWith(KAFAYOL)) return kafaTopu(istek, u);
     const depo = env.DEPO.get(env.DEPO.idFromName('tek')), dosyaMi = u.hostname.startsWith('dosya.');
     if (u.pathname.startsWith('/d/')) return dosyaMi || u.hostname === 'localhost' || u.hostname === '127.0.0.1' ? dosyaVer(istek, u, depo) : Response.redirect('https://dosya.btrehberilab.com.tr' + u.pathname + u.search, 302);
     if (dosyaMi && u.pathname.startsWith('/api/')) return cevap({ hata: 'yok' }, 404); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(istek);

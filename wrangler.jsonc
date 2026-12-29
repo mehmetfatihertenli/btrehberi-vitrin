@@ -42,7 +42,8 @@
     "run_worker_first": [
       "/api/*",
       "/d/*",
-      "/oyunlar/indir/*"
+      "/oyunlar/indir/*",
+      "/oyunlar/kafa-topu/baglan/*"
     ]
   },
   "routes": [
