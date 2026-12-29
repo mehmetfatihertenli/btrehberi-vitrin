@@ -8,6 +8,8 @@
     yer.replaceChildren(f); d.classList.toggle('yatay', !!v.yatay); ad.textContent = v.ad; dis.href = 'https://www.youtube.com/watch?v=' + v.kimlik; d.showModal();
   };
   d.addEventListener('close', () => yer.replaceChildren()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); document.getElementById('kapat').onclick = () => d.close();
+  // Satranç dersleri, ardından bulmacalar: numara sırasıyla ve başta
+  const sirala = (l) => { const no = (v) => { const m = v.ad.match(/^Satranç (dersi|bulmacası) (\d+)/); return m ? (m[1] === 'dersi' ? 0 : 1e6) + +m[2] : 0; }; return [...l.filter(no).sort((a, b) => no(a) - no(b)), ...l.filter((v) => !no(v))]; };
   const kart = (v) => {
     const li = yap('li'), b = yap('button'), k = yap('span', '', 'kapak'), r = new Image(); b.type = 'button'; r.alt = ''; r.loading = 'lazy'; r.width = v.yatay ? 640 : 405; r.height = v.yatay ? 360 : 720;
     r.onerror = () => { r.onerror = null; r.src = `https://i.ytimg.com/vi/${v.kimlik}/hqdefault.jpg`; }; r.src = v.resim || `kapak/${v.kimlik}.jpg`; k.append(r);
@@ -22,5 +24,5 @@
   };
   let tamam = 0; const yedek = () => { if (!tamam++) kur(); }; if (location.protocol === 'file:') return yedek();
   const bekle = setTimeout(yedek, 1500);
-  fetch('/api/liste/videolar').then((c) => { if (!c.ok) throw 0; return c.json(); }).then((v) => { clearTimeout(bekle); tamam++; hepsi = [...uygun(v.kayitlar), ...sabit.filter((k) => !v.gizli.includes(k.kimlik))]; arac.replaceChildren(); kur(); }).catch(() => { clearTimeout(bekle); yedek(); });
+  fetch('/api/liste/videolar').then((c) => { if (!c.ok) throw 0; return c.json(); }).then((v) => { clearTimeout(bekle); tamam++; const yeni = uygun(v.kayitlar), var_ = new Set([...v.gizli, ...yeni.map((k) => k.kimlik)]); hepsi = sirala([...yeni, ...sabit.filter((k) => !var_.has(k.kimlik))]); arac.replaceChildren(); kur(); }).catch(() => { clearTimeout(bekle); yedek(); });
 })();

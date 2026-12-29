@@ -30,6 +30,11 @@
       "name": "POSTA"
     }
   ],
+  "triggers": {
+    "crons": [
+      "*/10 * * * *"
+    ]
+  },
   "assets": {
     "directory": "./",
     "not_found_handling": "404-page",

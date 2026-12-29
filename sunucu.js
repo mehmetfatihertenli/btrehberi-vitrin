@@ -4,6 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { EmailMessage } from 'cloudflare:email';
 import { Depo, BOLUM } from './depo.js';
+import { kanalCek } from './kanal.js';
 export { Depo };
 
 const HARF = { 2: 'e1118fv', 3: 'e11611e', 4: '26af222', 6: 'e88e99e', 9: 'e99711e', A: '699f999', C: '788888f7', E: 'f88e88f', F: 'f88e888', H: '999f999', K: '9acca99', L: '888888f', P: 'e99e888', T: 'f444444', U: '9999996', X: '9966699', Y: '9996222' };
@@ -119,6 +120,7 @@ async function ziyaret(istek, u, ip, koruma, depo) {
 }
 
 export default {
+  async scheduled(olay, env, ctx) { ctx.waitUntil(kanalCek(env, env.DEPO.get(env.DEPO.idFromName('tek')))); },
   async fetch(istek, env, ctx) {
     const u = new URL(istek.url); if (u.pathname.startsWith('/oyunlar/indir/')) return indir(istek, u, env, ctx);
     const depo = env.DEPO.get(env.DEPO.idFromName('tek')), dosyaMi = u.hostname.startsWith('dosya.');
@@ -126,7 +128,7 @@ export default {
     if (dosyaMi && u.pathname.startsWith('/api/')) return cevap({ hata: 'yok' }, 404); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(istek);
     const ip = istek.headers.get('cf-connecting-ip') || '-', koruma = env.KORUMA.get(env.KORUMA.idFromName('tek'));
     if (u.pathname === '/api/ziyaret') return ziyaret(istek, u, ip, koruma, depo);
-    const lb = u.pathname.match(/^\/api\/liste\/(\w+)$/)?.[1]; if (lb && BOLUM.includes(lb)) { const l = await depo.liste(lb), a = (y) => dosyaAdres(u, y); return Response.json({ gizli: l.gizli, kayitlar: l.kayitlar.map(({ id, dosya, resim, yerine, ...k }) => ({ ...k, ...(dosya ? { adres: a(dosya.replace(/index\.html$/, '')) } : {}), ...(resim ? { resim: resim.startsWith('http') ? resim : a(resim) } : {}) })) }, { headers: ACIK }); }
+    const lb = u.pathname.match(/^\/api\/liste\/(\w+)$/)?.[1]; if (lb && BOLUM.includes(lb)) { const l = await depo.liste(lb), a = (y) => dosyaAdres(u, y); return Response.json({ ...(lb === 'videolar' ? { kanal: await depo.kanalDurum() } : {}), gizli: l.gizli, kayitlar: l.kayitlar.map(({ id, dosya, resim, yerine, ...k }) => ({ ...k, ...(dosya ? { adres: a(dosya.replace(/index\.html$/, '')) } : {}), ...(resim ? { resim: resim.startsWith('http') ? resim : a(resim) } : {}) })) }, { headers: ACIK }); }
     if (u.pathname.startsWith('/api/panel/')) { try { return await panel(istek, env, u, ip, koruma, depo); } catch (e) { console.error(e.message); return cevap({ hata: 'istek' }, 400); } }
     if (u.pathname === '/api/kod' && istek.method === 'GET') { const k = await koruma.yeni(ip); return k ? cevap({ no: k.no, resim: resim(k.kod) }) : cevap({ hata: 'sinir' }, 429); }
     if (u.pathname !== '/api/mesaj' || istek.method !== 'POST') return cevap({ hata: 'yok' }, 404);

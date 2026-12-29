@@ -10,6 +10,8 @@ export class Depo extends DurableObject {
     this.q('CREATE TABLE IF NOT EXISTS kayit(id TEXT PRIMARY KEY, bolum TEXT, sira REAL, veri TEXT)');
     this.q('CREATE TABLE IF NOT EXISTS gizli(bolum TEXT, anahtar TEXT, PRIMARY KEY(bolum, anahtar))');
     this.q('CREATE TABLE IF NOT EXISTS dosya(yol TEXT, parca INTEGER, veri BLOB, zaman INTEGER, PRIMARY KEY(yol, parca))');
+    this.q('CREATE TABLE IF NOT EXISTS kanal(kimlik TEXT PRIMARY KEY)');
+    this.q('CREATE TABLE IF NOT EXISTS notlar(ad TEXT PRIMARY KEY, veri TEXT)');
     this.q('CREATE TABLE IF NOT EXISTS sayac(ad TEXT PRIMARY KEY, n INTEGER)');
     this.q('CREATE TABLE IF NOT EXISTS oturum(ozet TEXT PRIMARY KEY, son INTEGER)');
     this.q('CREATE TABLE IF NOT EXISTS giris(no TEXT PRIMARY KEY, ozet TEXT, son INTEGER, deneme INTEGER)');
@@ -30,6 +32,12 @@ export class Depo extends DurableObject {
     for (const ad of [yeniKisi && 'toplam', yeniGun && gun]) if (ad) this.q('INSERT INTO sayac VALUES(?,1) ON CONFLICT(ad) DO UPDATE SET n = n + 1', ad);
     const n = (ad) => this.q('SELECT n FROM sayac WHERE ad = ?', ad)[0]?.n ?? 0; return { toplam: n('toplam'), bugun: n(gun) };
   }
+
+  // YouTube'dan kendiliğinden gelen videolar. kanal tablosu, silinen video geri gelmesin diye eklenenleri hatırlar
+  kanalYeni(l) { const var_ = new Set([...this.q('SELECT kimlik FROM kanal').map((k) => k.kimlik), ...this.liste('videolar').kayitlar.map((k) => k.kimlik)]); return l.filter((v) => !var_.has(v.kimlik)); }
+  kanalEkle(v) { if (!this.kanalYeni([v]).length) return false; this.q('INSERT INTO kanal VALUES(?)', v.kimlik); this.kaydet('videolar', null, v); return true; }
+  kanalNot(v) { this.q("INSERT OR REPLACE INTO notlar VALUES('kanal', ?)", JSON.stringify(v)); }
+  kanalDurum() { const n = this.q("SELECT veri FROM notlar WHERE ad = 'kanal'")[0]; return n ? JSON.parse(n.veri) : null; }
 
   liste(bolum) { return { kayitlar: this.q('SELECT id, veri FROM kayit WHERE bolum = ? ORDER BY sira', bolum).map((k) => ({ id: k.id, ...JSON.parse(k.veri) })), gizli: this.q('SELECT anahtar FROM gizli WHERE bolum = ?', bolum).map((g) => g.anahtar) }; }
   kaydet(bolum, id, veri) {
