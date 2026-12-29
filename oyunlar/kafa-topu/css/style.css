@@ -151,14 +151,14 @@ html{-webkit-text-size-adjust:100%}
 #stage,#touch{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #touch{position:fixed;inset:0;pointer-events:none;--u:clamp(64px,19vmin,104px)}
 #pad,#touch button{pointer-events:auto;background:rgba(43,13,16,.5);border:3px solid rgba(255,255,255,.9);color:#fff;touch-action:none}
-#pad{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:calc(var(--u)*2.1);height:calc(var(--u)*2.1);border-radius:50%}
+#pad{position:absolute;left:calc(14px + var(--sl));bottom:calc(14px + var(--sb));width:calc(var(--u)*2.1);height:calc(var(--u)*2.1);border-radius:50%}
 #pad i{position:absolute;font:normal calc(var(--u)*.3)/1 sans-serif;transform:translate(-50%,-50%);opacity:.85}
 #pad .u{left:50%;top:15%}#pad .d{left:50%;top:86%}#pad .l{left:15%;top:50%}#pad .r{left:85%;top:50%}
 #knob{position:absolute;left:50%;top:50%;width:calc(var(--u)*.86);height:calc(var(--u)*.86);margin:calc(var(--u)*-.43);border-radius:50%;background:rgba(255,255,255,.88)}
 #touch.side #pad{width:calc(var(--u)*2.5);height:calc(var(--u)*1.3);border-radius:999px}
 #touch.side #pad .u,#touch.side #pad .d,#touch.team .kick{display:none}
 #touch.side #pad .l{left:13%}#touch.side #pad .r{left:87%}
-.acts{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:14px}
+.acts{position:absolute;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));display:flex;align-items:flex-end;gap:14px}
 #touch button{border-radius:50%;width:calc(var(--u)*1.3);height:calc(var(--u)*1.3);padding:0;font:calc(var(--u)*.3)/1 var(--display)}
 #touch .kick{width:calc(var(--u)*1.12);height:calc(var(--u)*1.12)}
 #touch button.on{background:var(--red)}
@@ -186,14 +186,72 @@ html{-webkit-text-size-adjust:100%}
   .codeline.small{margin-left:0;width:100%;justify-content:space-between}
   #cupBody{max-height:none}
 }
-@media (max-height:480px) and (min-width:560px){
-  .panel{padding:10px 18px 14px;border-width:4px}.panel header{margin-bottom:6px}h2{font-size:25px}
-  .opts{gap:6px}.seg button{min-height:36px;padding:3px 12px}.kit canvas{width:120px;height:122px}.kit{width:172px}.kit input{font-size:26px;padding:2px}
-  .go{font-size:21px;padding:7px 18px}.codebox input{font-size:42px;padding:6px 4px}.codeline output{font-size:44px}
-  .cards{margin-top:16px}.card{min-height:138px;padding:14px;width:min(300px,43vw)}.card strong{font-size:30px}.card span{font-size:15px}
-  .teams .team li{height:38px}#ovTitle{font-size:32px}#ovScore{font-size:54px}#over .row,#pause .row{margin-top:8px}
-}
 /* Telefon ve tablette yalniz yatay */
 #dik{display:none;position:fixed;inset:0;z-index:10;background:var(--night);color:#fff;text-align:center;padding:28px}
 #dik svg{width:150px;height:150px}#dik p{max-width:300px;font-size:18px}#dik .go{width:auto;border-color:#fff;margin-top:8px}
 @media (orientation:portrait) and (hover:none) and (pointer:coarse){#dik{display:grid;place-content:center;justify-items:center;gap:14px}}
+.kit label i{font-style:normal}
+/* Gol istatistikleri */
+.res{display:flex;gap:28px;align-items:center}.res>div{flex:1;min-width:0}
+#over.panel,#pause.panel{width:min(780px,96vw)}#pause{max-width:600px}
+.stats{text-align:left}.stats .none{text-align:center;color:var(--soft);padding:10px}
+.mvp{display:flex;align-items:center;gap:12px;background:var(--red);color:#fff;border-radius:14px;padding:6px 14px 6px 8px;margin-bottom:10px}
+.mvp canvas{width:64px;height:64px;flex:none}.mvp small,.mvp b,.mvp span{display:block}.mvp small{font-weight:800;font-size:15px;line-height:1.2}
+.mvp b{font:400 25px/1.15 var(--display)}.mvp span{font-size:15px;line-height:1.2}
+.gols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gols ul{list-style:none;min-width:0}
+.gols li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px solid var(--line);line-height:1.3}.gols li b{white-space:nowrap}
+.gols .hd{justify-content:flex-start;align-items:center;border:0;font-weight:800}.gols .no{color:var(--soft)}
+#pause .stats{margin-top:12px}
+@media(max-width:720px) and (orientation:portrait){.res{flex-direction:column;align-items:stretch;gap:12px}}
+
+/* Yatay telefon: ekran alcaktir ve tarayici cubugu da yer kaplar. Ana dugme basligin yaninda
+   sabit durur, panel ekrana sigar, sigmazsa yalniz ici kayar. */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+@media (max-height:560px) and (orientation:landscape){
+  #ui{grid-template-rows:100%;overflow:hidden;padding:5px calc(6px + var(--sr)) calc(5px + var(--sb)) calc(6px + var(--sl))}
+  .panel,.panel.wide{width:min(900px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 14px 10px;border-width:3px;border-radius:14px}
+  .panel.narrow{width:min(760px,100%)}#over.panel,#pause.panel{width:min(780px,100%);max-width:none;padding:8px 14px 0}
+  .panel.center>.row{position:sticky;bottom:0;background:var(--paper);padding:7px 0;margin:0!important}
+  .res{gap:16px}.mvp{padding:3px 10px 3px 6px;margin-bottom:5px}.mvp canvas{width:46px;height:46px}.mvp b{font-size:20px}.mvp small,.mvp span{font-size:13px}
+  .gols{gap:12px}.gols li{font-size:14px;padding:0;line-height:1.35}
+  #pause .stats{margin-top:4px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}#pause .stats .none{grid-column:1/-1}
+  #setup:not([hidden]),#join:not([hidden]),#lobby:not([hidden]),#cup:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start}
+  #joinForm{display:contents}
+  .panel>header,.panel>.go,#joinForm>.go,#lobby>.row{grid-row:1;position:sticky;top:0;z-index:3;background:var(--paper);margin:0;padding:7px 0;min-height:54px}
+  .panel>header{grid-column:1;flex-wrap:nowrap;gap:10px;min-width:0}
+  .panel>header h2{font-size:22px;white-space:nowrap}.panel>header .back{white-space:nowrap;padding:3px 10px}
+  .panel>.go,#joinForm>.go{grid-column:2;width:auto;background:var(--red);border-width:3px;padding:6px 18px;margin:6px 0 6px 10px;top:6px;min-height:42px;box-shadow:0 0 0 6px var(--paper)}
+  #lobby>.row{grid-column:2;flex-wrap:nowrap;gap:8px;padding-left:10px}
+  .go{font-size:20px;padding:6px 16px;border-width:3px;white-space:nowrap}.alt{font-size:17px;padding:7px 12px;border-width:3px}
+  .panel>.err,#joinForm>.err{grid-column:1/-1;grid-row:2;min-height:0;margin:0;scroll-margin-top:60px}
+  .cols,.codeline:not(.small),.teams,#cupMsg,#cupBody{grid-column:1/-1}
+  .cols{flex-direction:row;align-items:flex-start;gap:16px}.opts,.codebox{width:auto}
+  .opts{gap:7px;padding-top:4px}fieldset{display:flow-root}
+  legend{float:left;width:128px;font-size:15px;line-height:1.15;margin:0;padding:8px 6px 0 0}
+  .seg{gap:5px}.seg button{min-height:36px;padding:2px 10px;font-size:15px}
+  .check{font-size:15px;line-height:1.15}
+  .kits{width:auto;gap:12px}.kit{width:162px;gap:4px}.kit .who{font-size:15px;line-height:1}.kit canvas{width:104px;height:106px}
+  .kit .show button{width:38px;height:44px}.kit .pv{left:-32px}.kit .nx{right:-32px}.kit .show button{border:2px solid var(--ink);background:#fff;font-size:22px;line-height:1}
+  .kit .kn{display:none}.sw button{width:27px;height:27px}
+  .kit label{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.1}.kit label i{white-space:nowrap}.kit input{width:70px;font-size:24px;padding:2px;border-width:2px}
+  .codebox input{font-size:44px;padding:8px 4px}
+  .codeline:not(.small){flex-wrap:nowrap;gap:14px}.codeline output{font-size:36px}
+  .codeline.small{width:auto;margin-left:4px;gap:8px}.codeline.small span{display:none}.codeline.small output{font-size:26px}
+  .teams{gap:10px;margin-top:4px}.teams .team h3{font-size:17px;padding:6px 10px}.teams .team .sw{padding:6px 10px 0}
+  .teams .team ul{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;padding:4px 8px}
+  .teams .team li{height:36px;padding:0;gap:5px;font-size:13px;line-height:1.05;min-width:0}.teams .team li canvas{width:28px;height:28px}.teams .team li b{font-size:18px;min-width:22px}
+  #waitHost{font-size:15px;line-height:1.1;max-width:150px}
+  #cupMsg{font-size:16px;margin-bottom:6px}#cupBody{max-height:none;min-width:0}.champ{font-size:24px;padding:4px}.champ canvas{width:48px;height:48px}
+  #home{padding:0 8px}h1{font-size:clamp(34px,min(8vw,16vh),64px)}h1 span{display:inline}
+  .cards{margin-top:16px;gap:20px}.card{min-height:clamp(112px,40vh,160px);padding:12px 14px;width:min(290px,42vw);border-width:4px}.card strong{font-size:28px}.card span{font-size:15px;line-height:1.2}
+  #site{right:calc(8px + var(--sr));bottom:calc(5px + var(--sb));font-size:14px}
+  #ovTitle{font-size:32px}#ovScore{font-size:54px}#over .row,#pause .row{margin-top:8px}
+}
+@media (max-height:560px) and (orientation:landscape) and (max-width:700px){
+  .panel{padding-inline:10px}legend{width:88px;font-size:13px;padding-top:4px}.seg{gap:4px}.seg button{padding:2px 7px;font-size:14px}
+  .cols{gap:10px}.panel>header h2{font-size:18px}.panel>header .back{font-size:14px}.go{font-size:17px;padding-inline:12px}.alt{font-size:15px;padding-inline:9px}
+  .teams .team ul{grid-template-columns:1fr}
+}
+@media (max-height:290px) and (orientation:landscape){
+  .kit .who{display:none}.kit canvas{width:88px;height:90px}.kit .pv{left:-40px}.kit .nx{right:-40px}.kits{padding-top:4px}
+}

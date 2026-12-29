@@ -62,7 +62,7 @@
     this.time = this.dur;
     this.tick = 0;
     this.score = [0, 0];
-    this.golden = false; this.mustWin = !!o.mustWin; this.golds = 0; this.touches = [0, 0];
+    this.golden = false; this.mustWin = !!o.mustWin; this.golds = 0; this.touches = [0, 0]; this.tally = {};
     this.phase = 'count'; this.pt = 3;
     this.gw = goalWidth(this.size);
     this.players = [];
@@ -161,9 +161,25 @@
     this.score[team]++;
     this.phase = 'goal'; this.pt = 2.4; this.side = 1 - team;
     this.scorer = this.last !== null && this.get(this.last) && this.get(this.last).team === team ? this.last : this.lastBy[team];
-    this.ev('goal', { team: team, id: this.scorer });
+    // Rakip hic dokunmadan giren top kendi kalesine goldur
+    if (this.scorer !== null && this.scorer !== undefined) this.line(this.scorer).g++;
+    else if (this.last !== null) this.line(this.last).own++;
+    this.ev('goal', { team: team, id: this.scorer, goals: this.stats() });
+  };
+  // Oyuncu mactan ciksa da golu silinmesin diye forma bilgisi burada saklanir
+  P.line = function (id) {
+    var p = this.get(id), l = this.tally[id] || (this.tally[id] = { id: id, team: 0, num: 0, char: 0, g: 0, own: 0, t: 0 });
+    if (p) { l.team = p.team; l.num = p.num; l.char = p.char; } return l;
+  };
+  // Gol atanlar, en iyiden baslayarak: gol, sonra kazanan takim, sonra topa dokunma. Ilk siradaki macin adamidir
+  P.stats = function () {
+    var T = this.tally, s = this.score, lead = s[0] === s[1] ? -1 : s[1] > s[0] ? 1 : 0;
+    return Object.keys(T).map(function (k) { return T[k]; }).filter(function (l) { return l.g || l.own; }).sort(function (a, b) {
+      return b.g - a.g || (b.team === lead) - (a.team === lead) || b.t - a.t;
+    }).map(function (l) { return { id: l.id, team: l.team, num: l.num, char: l.char, g: l.g, own: l.own }; });
   };
   P.touch = function (p) {
+    this.line(p.id).t++;
     this.last = p.id; this.lastBy[p.team] = p.id; this.touches[p.team]++;
     if (this.phase === 'play') p.power = Math.min(1, p.power + .05);
   };

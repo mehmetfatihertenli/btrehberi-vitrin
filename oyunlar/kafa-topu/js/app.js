@@ -19,7 +19,7 @@
     document.body.classList.toggle('menu', !!name);
     if (name) document.querySelectorAll('.err').forEach(function (e) { e.textContent = ''; });
   }
-  function err(t) { var e = document.querySelector('#' + screen + ' .err'); if (e) e.textContent = t || ''; }
+  function err(t) { var e = document.querySelector('#' + screen + ' .err'); if (e) { e.textContent = t || ''; if (t) e.scrollIntoView({ block: 'nearest' }); } }
 
   function seg(id, items, prop) {
     var box = $(id).querySelector('.seg');
@@ -60,7 +60,7 @@
   }
   function Kit(parent, data, team, who) {
     var el = document.createElement('div'); el.className = 'kit';
-    el.innerHTML = '<span class="who"></span><div class="show"><canvas width="258" height="264"></canvas><button type="button" class="pv" aria-label="Önceki oyuncu">‹</button><button type="button" class="nx" aria-label="Sonraki oyuncu">›</button></div><div class="sw"></div><span class="kn"></span><label>Forma numarası (1-99)<input inputmode="numeric" autocomplete="off" maxlength="2" placeholder="10"></label>';
+    el.innerHTML = '<span class="who"></span><div class="show"><canvas width="258" height="264"></canvas><button type="button" class="pv" aria-label="Önceki oyuncu">‹</button><button type="button" class="nx" aria-label="Sonraki oyuncu">›</button></div><div class="sw"></div><span class="kn"></span><label><span>Forma numarası <i>(1-99)</i></span><input inputmode="numeric" autocomplete="off" maxlength="2" placeholder="10"></label>';
     $(parent).appendChild(el);
     var inp = el.querySelector('input'), cv = el.querySelector('canvas'), me = { el: el, inp: inp, back: true, until: 0 };
     me.who = function (t) { el.querySelector('.who').textContent = t; }; me.who(who);
@@ -111,6 +111,26 @@
     var used = [], ps = []; for (var t = 0; t < 2; t++) for (var i = 0; i < 3; i++) ps.push(bot(t + '-' + i, t, 4, used));
     demo = { st: new K.Sim({ size: 3, dur: 9999, kits: [0, 1], players: ps }), acc: 0 }; demo.st.pt = 0;
   }
+  /* Gol listesi: ilk siradaki en cok gol atandir (sirayi sim.js belirler) */
+  function stats(el, list, end) {
+    el.textContent = ''; var top = list[0], ks = game.st.kits, cols;
+    if (!list.length) { el.appendChild(mk('p', 'none', end ? 'Bu maçta gol olmadı.' : 'Henüz gol yok.')); return; }
+    function nm(p) { return p.num + ' numara' + (game.me.indexOf(p.id) >= 0 && !game.duo ? ' (sen)' : ''); }
+    if (top.g) {
+      var m = mk('div', 'mvp'), x = mk('div'); m.appendChild(face(top, 96)); x.appendChild(mk('small', '', end ? 'Maçın Adamı (MVP)' : 'Şu an en golcü'));
+      x.appendChild(mk('b', '', nm(top))); x.appendChild(mk('span', '', top.g + ' gol, ' + D.KIT[ks[top.team]].name)); m.appendChild(x); el.appendChild(m);
+    }
+    cols = mk('div', 'gols'); el.appendChild(cols);
+    [0, 1].forEach(function (t) {
+      var ul = mk('ul'), h = mk('li', 'hd'), i = mk('i', 'chip'), mine = list.filter(function (p) { return p.team === t; }); chip(i, ks[t]); h.appendChild(i); h.appendChild(mk('span', '', D.KIT[ks[t]].name)); ul.appendChild(h);
+      if (!mine.length) ul.appendChild(mk('li', 'no', 'Gol atan yok'));
+      mine.forEach(function (p) {
+        if (p.g) { var li = mk('li'); li.appendChild(mk('span', '', nm(p))); li.appendChild(mk('b', '', p.g + ' gol')); ul.appendChild(li); }
+        if (p.own) { li = mk('li', 'no'); li.appendChild(mk('span', '', nm(p) + ', kendi kalesine')); li.appendChild(mk('b', '', p.own)); ul.appendChild(li); }
+      });
+      cols.appendChild(ul);
+    });
+  }
   function over(score, wins, winner) {
     var gm = game, a = score[0], b = score[1], my = gm.net ? net.team : 0, t;
     if (a === b) t = 'Berabere!'; else if (gm.duo) t = D.KIT[gm.st.kits[a > b ? 0 : 1]].name + ' kazandı!'; else t = (a > b) === (my === 0) ? 'Kazandın!' : 'Kaybettin';
@@ -118,6 +138,7 @@
     if (W) t = winner === net.id ? (fin ? 'Şampiyon oldun!' : 'Turu geçtin!') : gm.me.length ? (fin ? 'İkinci oldun' : 'Elendin') : W.num + ' numara ' + (fin ? 'şampiyon!' : 'turu geçti');
     $('ovTitle').textContent = t; $('ovScore').textContent = a + ' - ' + b;
     $('ovWins').textContent = W ? (a === b ? 'Altın golde de gol olmadı, topa daha çok dokunan kazandı.' : '') : wins ? 'Odadaki galibiyetler: ' + D.KIT[gm.st.kits[0]].name + ' ' + wins[0] + ', ' + D.KIT[gm.st.kits[1]].name + ' ' + wins[1] : '';
+    stats($('ovStats'), gm.goals || [], true);
     $('ovAgain').textContent = W ? 'Turnuva Tablosu' : gm.net ? 'Odaya Dön' : 'Tekrar Oyna'; $('ovMenu').textContent = W ? 'Turnuvadan Çık' : gm.net ? 'Odadan Çık' : 'Ana Menü';
     if (a !== b) scene.confetti(640, 200, 120, [D.KIT[gm.st.kits[a > b ? 0 : 1]].a, D.KIT[gm.st.kits[a > b ? 0 : 1]].b, '#fff']);
     setTimeout(function () { if (game === gm) { show('over'); $('touch').hidden = true; $('ovAgain').focus(); } }, 900);
@@ -169,7 +190,7 @@
   function togglePause() {
     if (screen === 'pause') { show(null); paused = false; return; }
     if (screen) return;
-    release(); paused = !game.net; muteText(); $('paQuit').textContent = !game.net || !net.cup ? 'Maçtan Çık' : game.me.length ? 'Turnuvadan Çık' : 'Tabloya Dön'; $('paTitle').textContent = game.net ? 'Maç devam ediyor' : 'Mola'; show('pause'); $('paGo').focus();
+    release(); paused = !game.net; muteText(); stats($('paStats'), game.goals || [], false); $('paQuit').textContent = !game.net || !net.cup ? 'Maçtan Çık' : game.me.length ? 'Turnuvadan Çık' : 'Tabloya Dön'; $('paTitle').textContent = game.net ? 'Maç devam ediyor' : 'Mola'; show('pause'); $('paGo').focus();
   }
 
   /* ---- Ag ---- */
@@ -205,7 +226,7 @@
     s.on('disconnect', function () { if (net.token) { $('lag').hidden = false; if (screen === 'lobby' || screen === 'cup') err('Bağlantı koptu, yeniden bağlanılıyor…'); } });
     s.on('lobby', onLobby); s.on('cup', onCup); s.on('match', onMatch); s.on('s', onSnap);
     s.on('ev', function (l) { if (game && game.net) game.evs.push([performance.now() / 1000 + game.delay, l]); });
-    s.on('over', function (o) { var G = game; if (G && G.net) setTimeout(function () { if (game === G) over(o.score, o.wins, o.winner); }, G.delay * 1000); });
+    s.on('over', function (o) { var G = game; if (G && G.net) setTimeout(function () { if (game === G) { G.goals = o.goals || G.goals; over(o.score, o.wins, o.winner); } }, G.delay * 1000); });
     s.on('stop', function (t) { if (net.cup) { closed(t); return; } if (game) quit(); if (net.lobby) { show('lobby'); err(t); } });
     s.on('kicked', function () { closed('Kuran kişi seni çıkardı.'); });
   }
@@ -298,6 +319,7 @@
     var mine = m.roster.find(function (p) { return p.id === net.id; }); if (mine) net.team = mine.team;
     game.me = mine ? [net.id] : []; game.flip = m.size > 1 && net.team === 1; game.self = null;
     game.st.players = m.roster.map(function (p) { return { id: p.id, team: p.team, num: p.num, char: p.char, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, kickT: 0, stun: 0, power: 0 }; });
+    game.goals = m.goals || game.goals;
     onSnap(m.snap);
   }
   function onSnap(a) {
@@ -343,7 +365,7 @@
     });
     while (G.evs.length && G.evs[0][0] <= now) G.evs.shift()[1].forEach(function (e) { fire(e, G); });
   }
-  function fire(e, G) { scene.event(e, G.st, G.flip); Snd.play(e[0]); }
+  function fire(e, G) { if (e[0] === 'goal' && e[1].goals) { G.goals = e[1].goals; if (screen === 'pause') stats($('paStats'), G.goals, false); } scene.event(e, G.st, G.flip); Snd.play(e[0]); }
 
   /* ---- Ana dongu ---- */
   var last = performance.now(), hudKey = '';
@@ -419,6 +441,9 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, function () { prompt('Bağlantıyı kopyala:', u); }); else prompt('Bağlantıyı kopyala:', u);
     };
   });
+  // iPhone klavye kapaninca sayfayi kaymis birakabiliyor
+  document.addEventListener('focusout', function () { if (onlyTouch) setTimeout(function () { if (!/INPUT/.test(document.activeElement.tagName)) window.scrollTo(0, 0); }, 120); });
+  if (onlyTouch) document.querySelector('#goSetup span').textContent = 'Bilgisayara karşı, 10 kişiye kadar oda ya da turnuva';
   // Telefonda tam ekran ve yatay; desteklemeyen cihazda (iPhone) sessizce atlanir
   function fullscreen() {
     var d = document.documentElement; if (!onlyTouch || document.fullscreenElement || !d.requestFullscreen) return;
