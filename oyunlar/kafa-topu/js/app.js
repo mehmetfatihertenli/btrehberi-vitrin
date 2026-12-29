@@ -67,7 +67,7 @@
     var sw = swatches(el.querySelector('.sw'), function () { return data.kit; }, function (k) { data.kit = k; save(); err(''); name(); });
     function name() { el.querySelector('.kn').textContent = D.KIT[data.kit].name; }
     me.sync = function () { inp.value = data.num; sw(); name(); };
-    inp.oninput = function () { inp.value = inp.value.replace(/\D/g, ''); data.num = inp.value ? Number(inp.value) : ''; me.until = 0; save(); err(''); };
+    inp.oninput = function () { inp.value = inp.value.replace(/\D/g, ''); data.num = inp.value ? Number(inp.value) : ''; me.until = 0; save(); err(''); if (inp.value.length > 1) keysOff(); };
     function turn(d) { data.char = (data.char + d + 8) % 8; me.until = performance.now() + 1800; save(); }
     el.querySelector('.pv').onclick = function () { turn(-1); }; el.querySelector('.nx').onclick = function () { turn(1); };
     me.draw = function (now) {
@@ -80,6 +80,10 @@
     me.sync(); kits.push(me); return me;
   }
   var kit1 = Kit('kits', S.me, 0, 'Forman'), kit2 = Kit('kits', S.p2, 1, 'Sağ oyuncu (oklar)'), kit3 = Kit('kitJoin', S.me, 0, 'Forman');
+  // Telefon klavyesini kapatir: numara tamamlaninca ve kutunun disina dokununca
+  function keysOff() { var a = document.activeElement; if (isTouch && a && a.tagName === 'INPUT' && a.type !== 'checkbox') a.blur(); }
+  document.addEventListener('touchstart', function (e) { if (!e.target.closest('input,label')) keysOff(); }, { passive: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest && e.target.closest('.kit')) keysOff(); });
   function okNum(d, kit) { if (d.num >= 1 && d.num <= 99) return true; err('Forma numarası yaz: 1 ile 99 arasında.'); kit.inp.focus(); return false; }
 
   /* ---- Yerel mac ---- */
@@ -417,9 +421,9 @@
     if (S.kind !== 'room') { fullscreen(); return startLocal(); }
     busy(true); fullscreen(); connect(function () { net.sock.emit('create', { size: S.size, dur: S.dur, level: S.level, fill: S.fill, num: S.me.num, char: S.me.char, kit: S.me.kit }, entered); });
   };
-  $('code').oninput = function () { this.value = this.value.replace(/\D/g, ''); err(''); };
+  $('code').oninput = function () { this.value = this.value.replace(/\D/g, ''); err(''); if (this.value.length === 6) keysOff(); };
   $('joinForm').onsubmit = function (e) {
-    e.preventDefault(); err(''); var c = $('code').value;
+    e.preventDefault(); err(''); keysOff(); var c = $('code').value;
     if (!/^\d{6}$/.test(c)) { err('Oda numarası 6 haneli olmalı.'); $('code').focus(); return; }
     if (!okNum(S.me, kit3)) return;
     busy(true); fullscreen(); connect(function () { net.sock.emit('join', { code: c, num: S.me.num, char: S.me.char, kit: S.me.kit }, entered); });
@@ -460,7 +464,7 @@
   /* ---- Acilis ---- */
   if (onSite) $('site').removeAttribute('target');
   newDemo(); show('home');
-  var q = /[?&]oda=(\d{6})\b/.exec(location.search); if (q) { $('goJoin').click(); $('code').value = q[1]; }
+  var q = /[?&]oda=(\d{6})\b/.exec(location.search); if (q) { $('goJoin').click(); $('code').value = q[1]; keysOff(); }
   var ses = sess(); if (ses) { net.code = ses.code; connect(function () { net.sock.emit('resume', ses, function (r) { if (r.err) sess(null); else { entered(r); if (net.lobby) onLobby(net.lobby); } }); }); }
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px "Paytone One"'), document.fonts.load('20px "Paytone One"', 'İğş')]).then(function () { scene.bg = null; });
   window.__kafa = { get game() { return game; }, scene: scene };
