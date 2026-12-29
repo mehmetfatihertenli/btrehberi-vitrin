@@ -37,7 +37,6 @@
 
 <div id="touch" hidden>
   <div id="pad" aria-label="Yön pedi"><i class="u">▲</i><i class="l">◀</i><i class="r">▶</i><i class="d">▼</i><b id="knob"></b></div>
-  <p id="turn">Telefonu yan çevirirsen saha büyür</p>
   <div class="acts"><button type="button" data-k="8" class="kick">Vur</button><button type="button" data-k="16" class="jump">Zıpla</button></div>
 </div>
 
@@ -109,6 +108,12 @@
     <div class="row"><button id="paQuit" class="alt" type="button">Maçtan Çık</button><button id="paGo" class="go" type="button">Devam Et</button></div>
   </section>
 </main>
+<div id="dik" role="alertdialog" aria-labelledby="dikT">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="42" y="16" width="36" height="66" rx="7" fill="none" stroke="currentColor" stroke-width="5" opacity=".45"/><rect x="27" y="66" width="66" height="36" rx="7" fill="#d7191f" stroke="currentColor" stroke-width="5"/><path d="M88 22c12 5 18 15 18 28m-8-7 8 8 8-8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h2 id="dikT">Telefonunu yan çevir</h2>
+  <p>Oyun yatay ekranda oynanıyor. Ekran dönmüyorsa telefonun döndürme kilidini kapat.</p>
+  <button id="yatay" class="go" type="button" hidden>Yatay Aç</button>
+</div>
 <a id="site" href="https://btrehberilab.com.tr/oyunlar" target="_blank" rel="noopener">btrehberilab.com.tr/oyunlar</a>
 <script src="socket.io/socket.io.min.js"></script>
 <script src="js/sim.js"></script>

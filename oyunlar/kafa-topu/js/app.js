@@ -424,6 +424,12 @@
     var d = document.documentElement; if (!onlyTouch || document.fullscreenElement || !d.requestFullscreen) return;
     d.requestFullscreen({ navigationUI: 'hide' }).then(function () { return screen_lock(); }).catch(function () {});
   }
+  // Dik tutulunca yerel mac durur; Android'de dugme ekrani kendisi yatay yapar
+  var dik = window.matchMedia('(orientation:portrait) and (hover:none) and (pointer:coarse)');
+  function dikMi() { if (dik.matches && game && !game.net && !paused && !screen) togglePause(); if (dik.matches) release(); }
+  if (dik.addEventListener) dik.addEventListener('change', dikMi); else if (dik.addListener) dik.addListener(dikMi);
+  $('yatay').hidden = !(document.documentElement.requestFullscreen && window.screen.orientation && window.screen.orientation.lock);
+  $('yatay').onclick = function () { if (document.fullscreenElement) screen_lock(); else fullscreen(); };
   function screen_lock() { var o = window.screen.orientation; if (o && o.lock) return o.lock('landscape').catch(function () {}); }
 
   /* ---- Acilis ---- */
